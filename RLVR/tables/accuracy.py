@@ -3,7 +3,7 @@
 Reads the RLVR runs of W&B project verl_grpo_math (GRPO on MATH, Qwen3-1.7B-Base), one run per method and seed:
     Full-Training      Qwen3-1.7B_s<seed>
     Global Subset      Qwen3-1.7B_Global_s<seed>_reward
-    Layer-Wise Subset  Qwen3-1.7B_LayerWise_s<seed>_reward
+    Layer-Wise Subset  Qwen3-1.7B_LayerWise_s<seed>_reward_rf4   (target gradient refreshed every fourth round)
 and reports the evaluation accuracy (%) at rounds 30, 60 and 78 (the last evaluation within the first 80 rounds;
 evaluation runs every 3 rounds) as mean +- SE over the seeds (SE = population std / sqrt n).
 
@@ -25,7 +25,7 @@ EVAL_KEY = "val-aux/DigitalLearningGmbH/MATH-lighteval/reward/mean@1"   # eval a
 PATTERNS = {  # method -> W&B run-name pattern (seed in group 1)
     "FullTraining": re.compile(r"^Qwen3-1\.7B_s(\d+)$"),
     "GlobalSubset": re.compile(r"^Qwen3-1\.7B_Global_s(\d+)_reward$"),
-    "LayerWiseSubset": re.compile(r"^Qwen3-1\.7B_LayerWise_s(\d+)_reward$"),
+    "LayerWiseSubset": re.compile(r"^Qwen3-1\.7B_LayerWise_s(\d+)_reward_rf4$"),
 }
 COLUMNS = [("FullTraining", "Full-Training"), ("GlobalSubset", "Global Subset"), ("LayerWiseSubset", "Layer-Wise Subset")]
 ROUNDS = [("Round 30", 30), ("Round 60", 60), ("Final", 78)]

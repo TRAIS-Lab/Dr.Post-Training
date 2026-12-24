@@ -120,6 +120,7 @@ bash train.sh -c configs/math -m GlobalSubset-Full
 
 # Lazy target: the target rollouts are regenerated every 4 rounds within an 80-round budget
 # (checkpoint every 8 rounds, newest kept; a requeued job resumes from it)
+# The paper reports LayerWiseSubset-Full-rf4, and GlobalSubset-Full with a refresh every round
 bash train.sh -c configs/math -m LayerWiseSubset-Full-rf4
 bash train.sh -c configs/math -m GlobalSubset-Full-rf4
 
