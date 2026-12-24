@@ -1,6 +1,6 @@
 # Dr. Post-Training
 
-This is the official implementation of [Dr. Post-Training: A Data Regularization Perspective on LLM Post-Training](https://arxiv.org/abs/2605.07063) (ICLR 2027).
+This is the official implementation of [Dr. Post-Training: A Data Regularization Perspective on LLM Post-Training](https://arxiv.org/abs/2605.07063).
 
 ## Getting Started
 
