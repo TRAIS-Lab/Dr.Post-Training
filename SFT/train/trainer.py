@@ -185,9 +185,9 @@ class LayerWiseSubsetTrainer(Trainer):
             else:
                 logger.info(f"  Mode: {mode_name} without compression (standard optimizer)")
         elif self.has_compression:
-            logger.info(f"  Mode: MeSO only (compressed gradients, no curation)")
+            logger.info("  Mode: MeSO only (compressed gradients, no curation)")
         else:
-            logger.info(f"  Mode: Baseline (full gradients, no curation)")
+            logger.info("  Mode: Baseline (full gradients, no curation)")
 
         logger.info("="*60)
 

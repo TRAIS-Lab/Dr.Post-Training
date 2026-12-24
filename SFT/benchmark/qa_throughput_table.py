@@ -9,6 +9,7 @@ as a sanity check that fused and reference runs follow the same trajectory.
 import argparse
 import glob
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))

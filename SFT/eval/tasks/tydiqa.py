@@ -227,7 +227,7 @@ def compute_accuracy(args, model, tokenizer):
     print(f"  Micro F1 (avg across examples):  {micro_f1:.4f}")
     print(f"  Micro EM (avg across examples):  {micro_em:.4f}")
     print(f"  Examples evaluated: {len(all_f1)}/{len(test_dataset)}")
-    print(f"  Per-language:")
+    print("  Per-language:")
     for lang in sorted(per_language):
         p = per_language[lang]
         print(f"    {lang:12s} n={p['n']:3d}  F1={p['f1']:6.2f}  EM={p['em']:6.2f}")

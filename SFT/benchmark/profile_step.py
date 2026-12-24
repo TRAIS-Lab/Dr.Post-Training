@@ -17,13 +17,10 @@ kernels per phase.  This is what motivated the fused kernels in drpt/kernels.
 import argparse, json, os, sys, collections
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, REPO)
-import torch, torch.nn as nn
+import torch
 from torch.profiler import profile, ProfilerActivity, record_function
 from SFT.benchmark.utils import (BenchmarkConfig, set_seed, setup_model, setup_grad_hook,
                                  create_dataloaders, get_batches, pad_and_merge_batches)
-import drpt.selection.backward as _bwd
-from drpt.compressor import Compressor
-from drpt.hook import GradientHook
 
 
 def _wrap_static(cls, name, label):
@@ -193,25 +190,25 @@ def analyze(trace_path, nsteps):
         # gpu_wall across steps is wrong if computed over whole trace; compute per-step by summing per-step spans instead
         print(f"{ph:<18}{'':>12}{phase_busy[ph]*s:>12.1f}{'':>10}{phase_cnt[ph]/nsteps:>10.0f}{ann_cpu[ph]*s:>12.1f}")
     print(f"unattributed kernel time: {unattributed*s:.2f} ms/step")
-    print(f"\n--- custom Function totals (kernels launched inside) ---")
+    print("\n--- custom Function totals (kernels launched inside) ---")
     for l, v in top_busy.most_common():
         print(f"{l:<28}{v*s:>10.1f} ms   {top_cnt[l]/nsteps:>7.0f} kernels   cpu {ann_cpu[l]*s:>8.1f} ms  ({ann_n[l]/nsteps:.0f} calls)")
-    print(f"\n--- innermost attribution (GPU busy ms/step, #kernels/step, avg us/kernel) ---")
+    print("\n--- innermost attribution (GPU busy ms/step, #kernels/step, avg us/kernel) ---")
     for (ph, inner), v in sorted(inner_busy.items(), key=lambda x: -x[1]):
         n = inner_cnt[(ph, inner)]
         print(f"{ph:<18}{inner:<26}{v*s:>9.1f} ms {n/nsteps:>8.0f} k  {v/n:>8.1f} us")
-    print(f"\n--- per layer type (GPU busy ms/step inside the custom Linear backward) ---")
+    print("\n--- per layer type (GPU busy ms/step inside the custom Linear backward) ---")
     for l, v in layer_busy.most_common():
         parts = "  ".join(f"{i.split('/')[-1]}={layer_inner[(l,i)]*s:.1f}" for (ll,i) in layer_inner if ll == l)
         print(f"{l:<16}{v*s:>9.1f} ms  {layer_cnt[l]/nsteps:>6.0f} k   [{parts}]")
-    print(f"\n--- top kernels per drpt annotation ---")
+    print("\n--- top kernels per drpt annotation ---")
     for inner in sorted(topk_by, key=lambda i: -sum(topk_by[i].values())):
         if not inner.startswith("drpt/"): continue
         print(f"[{inner}]")
         for nm, v in topk_by[inner].most_common(6):
             print(f"    {v*s:>8.2f} ms  {nm}")
     # GPU wall per phase, per step (span of kernels inside each phase instance)
-    print(f"\n--- GPU wall per phase (avg over steps; span of kernels launched in that phase instance) ---")
+    print("\n--- GPU wall per phase (avg over steps; span of kernels launched in that phase instance) ---")
     phase_inst = [a for a in ann if a["name"].startswith("phase/")]
     spans = collections.defaultdict(list)
     for a in phase_inst:

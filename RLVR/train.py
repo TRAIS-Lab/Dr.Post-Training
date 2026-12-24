@@ -48,7 +48,6 @@ from drpt_verl.selection_trainer import (
     SelectionRayPPOTrainerWithOnlineVal,
     SelectionTrainerConfig,
 )
-from drpt_verl.validation_manager import ValidationConfig
 from drpt_verl.worker_selection import SelectionActorRolloutRefWorker
 
 
@@ -316,7 +315,7 @@ def main(config):
             }
 
         if config.selection.get("enable", False):
-            print(f"[Selection] Enabled with online validation rollouts:")
+            print("[Selection] Enabled with online validation rollouts:")
             print(f"  method={config.selection.method}")
             print(f"  frac={config.selection.frac}")
             print(f"  val_prompts_path={config.selection.get('val_prompts_path')}")

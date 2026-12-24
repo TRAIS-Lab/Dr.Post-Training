@@ -17,7 +17,6 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import asdict
-from typing import Dict, List
 
 import torch
 import torch.nn as nn
@@ -34,7 +33,6 @@ from SFT.benchmark.utils import (
     CUDAEventTimer,
     EventRecorder,
 )
-from drpt import GradientHook
 
 METHODS = ["full_training", "layer_wise_subset", "global_subset", "global_subset_one_pass"]
 
@@ -175,8 +173,10 @@ def measure_layer_wise_subset(model, optimizer, grad_hook, train_batches, val_ba
     """Measure LayerWiseSubset with full backward breakdown: act_grad, compress, score, select, w.grad."""
     import drpt.selection.backward as _bwd
     from drpt.selection.backward import (
-        augment_input_for_bias, split_train_val_batch,
-        _do_selection, _store_update_grad, _produce_gradient_update,
+        augment_input_for_bias,
+        split_train_val_batch,
+        _do_selection,
+        _store_update_grad,
     )
     from drpt.selection.utils import compute_selected_gradients
 
@@ -496,7 +496,6 @@ def measure_global_subset(model, optimizer, grad_hook, train_batches, val_batche
     """Measure GlobalSubset with pass-1 breakdown (act_grad, compress, score) and pass-2 phases."""
     import drpt.selection.backward as _bwd
     from drpt.selection.backward import augment_input_for_bias, split_train_val_batch
-    from drpt.selection.state import GlobalSubsetState
 
     N = config.num_iterations
     phases = ["pass1_forward", "pass1_backward", "selection",
@@ -764,7 +763,6 @@ def measure_global_subset_one_pass(model, optimizer, grad_hook, train_batches, v
     """Measure one-pass GlobalSubset (Algorithm 4.2): score + retain during backward, post-hoc assembly."""
     import drpt.selection.backward as _bwd
     from drpt.selection.backward import augment_input_for_bias, split_train_val_batch
-    from drpt.selection.state import GlobalSubsetState
 
     N = config.num_iterations
     phases = ["forward", "backward", "selection", "wgrad", "optimizer"]
@@ -1126,7 +1124,7 @@ def print_results(full_training, layer_wise_subset, global_subset, config, peak_
     p2_wg = global_subset.get('p2_wgrad', 0)
     p2_measured = p2_act + p2_wg
     p2_overhead = sub_p2b - p2_measured if p2_measured > 0.01 else 0
-    print(f"  GlobalSubset two-pass: pass 2 (w.grad on selected):")
+    print("  GlobalSubset two-pass: pass 2 (w.grad on selected):")
     print(f"    {'forward':<33} {sub_p2f:>8.1f} ms")
     if p2_act > 0.01:
         print(f"    {'act_grad (chain rule)':<33} {p2_act:>8.1f} ms")

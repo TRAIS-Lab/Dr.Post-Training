@@ -11,7 +11,7 @@ from typing import List, Optional, Tuple
 
 import torch
 import torch.nn as nn
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoTokenizer
 
 logger = logging.getLogger(__name__)
 

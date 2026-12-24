@@ -19,11 +19,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from typing import Any, Dict, List, Optional, Tuple
+    import torch
     from torch import Tensor
     from .compressor import Compressor
 
 import torch.nn as nn
-import torch.nn.functional as F
 import functools
 import logging
 
@@ -350,7 +350,8 @@ class GradientHook:
             lr: Learning rate for score scaling
             compute_scores_only: If True, only compute scores (GlobalSubset pass 1)
             use_second_order: If True, use greedy curation with similarity matrix
-            selection_mode: "topk" (select top frac) or "filtering" (drop bottom frac of negative)
+            selection_mode: "topk" (select top frac), "filtering" (drop bottom frac of negative), "random" (Random Subset
+                            control) or "projection" (exact Eq. 2 projection by enumerating the k-subsets)
             scoring_method: "pip" (per-token inner product, default), "gip" (ghost inner
                            product), "direct" (explicit per-sample gradient materialization), or
                            "compress"
@@ -597,7 +598,7 @@ class GradientHook:
             lr: Learning rate for score scaling
             compute_scores_only: If True, only compute scores (GlobalSubset pass 1)
             use_second_order: If True, use greedy curation
-            selection_mode: "topk" or "filtering"
+            selection_mode: "topk", "filtering", "random" or "projection" (see create_merged_batch_strategy)
             record_selections: If True, record selected indices/scores for case study
             scoring_method: Scoring method ("pip", "gip", "direct", "compress")
             one_pass: If True, enable one-pass subset mode (retain layer data for post-hoc assembly)
@@ -775,7 +776,6 @@ class GradientHook:
             layer_indices: Restrict assembly to these hooked layer indices
                 (GroupWiseSubset: the layers of one group). None = all layers.
         """
-        import torch
         from .selection.utils import (
             compute_selected_gradients,
             compute_embedding_selected_gradients,

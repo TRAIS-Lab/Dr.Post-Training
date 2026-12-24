@@ -26,7 +26,7 @@ from RLHF.train.trainer import LayerWiseSubsetPPOTrainer
 from RLHF.train.rewards import load_reward_model, RewardModelWrapper
 from RLHF.train.evaluator import create_evaluator
 
-from drpt import GradientHook, setup_model_compressors, create_sample_inputs, MeSOAdamW, CompressionMode
+from drpt import GradientHook, setup_model_compressors, create_sample_inputs, MeSOAdamW
 
 logger = logging.getLogger(__name__)
 
@@ -46,8 +46,6 @@ def _patch_gpt_neo_flash_attention():
 
         if not hasattr(modeling_gpt_neo, "GPTNeoFlashAttention2"):
             return  # FA2 class doesn't exist in this version
-
-        original_forward = modeling_gpt_neo.GPTNeoFlashAttention2.forward
 
         def patched_forward(self, hidden_states, attention_mask=None, layer_past=None,
                            head_mask=None, use_cache=False, output_attentions=False,

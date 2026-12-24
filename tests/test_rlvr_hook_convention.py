@@ -261,7 +261,7 @@ def test_topk_half_is_mean_over_selected():
             expected = mean_grads([REF.train[b] for b in sel])
             for key in layer_keys(l):
                 close(out["grads"][key], expected[key], f"layer {l} top-k (packed={packed})", atol=1e-6, rtol=1e-4)
-    print(f"  LayerWiseSubset top-k 0.5: layer grad == (1/k) sum over its top-k responses (scale n/k), both layouts")
+    print("  LayerWiseSubset top-k 0.5: layer grad == (1/k) sum over its top-k responses (scale n/k), both layouts")
 
 
 def test_token_mean_target_is_token_weighted():

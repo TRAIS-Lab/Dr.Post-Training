@@ -825,7 +825,7 @@ def main():
     # SamSUM results
     samsum_results = [r for r in all_results if "samsum_rougeL" in r]
     if samsum_results:
-        print(f"\nSamSUM Results:")
+        print("\nSamSUM Results:")
         print(f"{'Model':<70} {'R-1':>7} {'R-2':>7} {'R-L':>7}")
         print("-" * 100)
         for r in sorted(samsum_results, key=lambda x: x.get("samsum_rougeL", 0), reverse=True):
@@ -835,7 +835,7 @@ def main():
     # TyDiQA results
     tydiqa_results = [r for r in all_results if "tydiqa_f1" in r]
     if tydiqa_results:
-        print(f"\nTyDiQA Results:")
+        print("\nTyDiQA Results:")
         print(f"{'Model':<80} {'F1':>8} {'EM':>8}")
         print("-" * 100)
         for r in sorted(tydiqa_results, key=lambda x: x.get("tydiqa_f1", 0), reverse=True):
@@ -845,7 +845,7 @@ def main():
     # NQ-open results
     nq_results = [r for r in all_results if "nq_open_em" in r]
     if nq_results:
-        print(f"\nNQ-open Results:")
+        print("\nNQ-open Results:")
         print(f"{'Model':<80} {'EM':>8} {'F1':>8}")
         print("-" * 100)
         for r in sorted(nq_results, key=lambda x: x.get("nq_open_em", 0), reverse=True):
@@ -855,7 +855,7 @@ def main():
     # SQuAD (closed-book) results
     squad_results = [r for r in all_results if "squad_em" in r]
     if squad_results:
-        print(f"\nSQuAD (closed-book) Results:")
+        print("\nSQuAD (closed-book) Results:")
         print(f"{'Model':<80} {'EM':>8} {'F1':>8}")
         print("-" * 100)
         for r in sorted(squad_results, key=lambda x: x.get("squad_em", 0), reverse=True):

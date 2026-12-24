@@ -43,7 +43,6 @@ from SFT.train.model_arguments import ModelArguments, add_padding_to_tokenizer
 from SFT.train.training_arguments import TrainingArguments
 
 from drpt import GradientHook
-from drpt.selection.state import LayerWiseSubsetState, GlobalSubsetState
 
 logger = logging.getLogger(__name__)
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -97,8 +96,8 @@ class CaseStudyTrainer(Trainer):
 
         logger.info("=" * 60)
         logger.info("Case Study Trainer initialized")
-        logger.info(f"  Training: Full-Training Full (no selection)")
-        logger.info(f"  Scoring: LayerWiseSubset + GlobalSubset at each step")
+        logger.info("  Training: Full-Training Full (no selection)")
+        logger.info("  Scoring: LayerWiseSubset + GlobalSubset at each step")
         logger.info(f"  Selection fraction: {selection_frac}")
         logger.info(f"  Record frequency: every {record_freq} steps")
         logger.info(f"  Val set size: {len(val_dataset)}")

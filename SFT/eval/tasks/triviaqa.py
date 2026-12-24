@@ -68,7 +68,7 @@ def compute_accuracy(args, model, tokenizer, batch_size: int = 4, max_new_tokens
     dump_generations(args, "triviaqa", _rows, tokenizer)
     em_mean = em_total / n if n else 0.0
     f1_mean = f1_total / n if n else 0.0
-    print(f"\nTriviaQA Results:")
+    print("\nTriviaQA Results:")
     print(f"  EM: {em_mean*100:.2f}  F1: {f1_mean*100:.2f}  n={n}")
     return {
         "f1_score": f1_mean * 100.0,

@@ -26,7 +26,6 @@ import argparse
 import json
 import os
 import subprocess
-import sys
 import tempfile
 
 BENCHMARK_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -137,7 +136,7 @@ def compute_total(r, method):
 def print_breakdown(method, scoring, r):
     """Print detailed per-component breakdown."""
     if r is None:
-        print(f"    OOM")
+        print("    OOM")
         return
 
     mem = r.get("peak_memory_gb", 0)
@@ -227,7 +226,7 @@ def print_summary(all_results, model_name):
     print(f"{'='*80}")
 
     # Global Subset 1P overhead vs full-training
-    print(f"\n  GlobalSubset 1P Overhead vs Full-Training:")
+    print("\n  GlobalSubset 1P Overhead vs Full-Training:")
     print(f"  {'Config':<22} {'compress':>10} {'gip':>10} {'pip':>10} {'direct':>10}")
     print(f"  {'-'*62}")
     for label, config_results in all_results.items():
@@ -248,7 +247,7 @@ def print_summary(all_results, model_name):
         print(f"  {label:<22} {'  '.join(vals)}")
 
     # Score cost
-    print(f"\n  Score Cost (ms):")
+    print("\n  Score Cost (ms):")
     print(f"  {'Config':<22} {'compress':>10} {'gip':>10} {'pip':>10} {'direct':>10}")
     print(f"  {'-'*62}")
     for label, config_results in all_results.items():
@@ -264,7 +263,7 @@ def print_summary(all_results, model_name):
         print(f"  {label:<22} {'  '.join(vals)}")
 
     # One-pass speedup vs two-pass
-    print(f"\n  One-Pass Speedup vs Two-Pass:")
+    print("\n  One-Pass Speedup vs Two-Pass:")
     print(f"  {'Config':<22} {'compress':>10} {'gip':>10} {'pip':>10} {'direct':>10}")
     print(f"  {'-'*62}")
     for label, config_results in all_results.items():

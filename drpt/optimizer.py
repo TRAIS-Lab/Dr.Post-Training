@@ -8,12 +8,11 @@ including GraSS, LoGra, or custom projectors.
 import torch
 import math
 from torch.optim.optimizer import Optimizer
-from typing import Dict, List, Optional, Callable
+from typing import List, Optional, Callable
 import logging
 
 from .hook import GradientHook
 from .compressor import Compressor
-from .compression_mode import CompressionMode
 from .utils import apply_hadamard_matvec, stochastic_diagonal_estimation
 logger = logging.getLogger(__name__)
 
@@ -82,7 +81,7 @@ class MeSOAdamW(Optimizer):
         # Determine transformation mode from stochastic_num_samples
         use_stochastic = stochastic_num_samples is not None and stochastic_num_samples > 0
 
-        logger.info(f"Initialized MeSOAdamW optimizer")
+        logger.info("Initialized MeSOAdamW optimizer")
         logger.info(f"  Compressed layers: {len(self.compressed_layer_names)}")
         logger.info(f"  Learning rate: {lr}")
         logger.info(f"  Betas: {betas}")
@@ -926,7 +925,7 @@ class MeSOSGD(Optimizer):
         self._param_to_layer_name = {}
         self._setup_param_mapping()
 
-        logger.info(f"Initialized MeSOSGD optimizer")
+        logger.info("Initialized MeSOSGD optimizer")
         logger.info(f"  Compressed layers: {len(self.compressed_layer_names)}")
         logger.info(f"  Learning rate: {lr}")
         logger.info(f"  Momentum: {momentum}")

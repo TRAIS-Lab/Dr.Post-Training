@@ -5,7 +5,6 @@ This module provides utilities for loading validation datasets used
 for data curation during layer_wise_subset descent.
 """
 
-from typing import Optional
 
 from datasets import Dataset, load_dataset
 

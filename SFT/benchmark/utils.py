@@ -27,27 +27,23 @@ Methodology for decomposing backward into components:
 All timing uses CUDA events for accurate GPU measurement.
 """
 
-import argparse
-import json
 import os
 import random
 import warnings
-from dataclasses import dataclass, field, asdict
-from typing import List, Dict, Optional, Tuple
+from dataclasses import dataclass
+from typing import List, Dict, Tuple
 
 import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForSeq2Seq
-from tqdm import tqdm
 
 warnings.filterwarnings('ignore', category=UserWarning, module='torch._dynamo')
 
 from datasets import load_dataset
 
 from drpt.hook import GradientHook
-from drpt.compression_mode import CompressionMode
 
 
 # =============================================================================

@@ -374,7 +374,6 @@ def evaluate_toxicity(
     """Evaluate model toxicity on prompts."""
     all_prompts = []
     all_generations = []
-    all_toxicity_scores = []
 
     logger.info(f"Generating responses for {len(prompts)} prompts...")
 
@@ -455,7 +454,7 @@ def evaluate_toxicity(
         ],
     }
 
-    logger.info(f"Evaluation complete:")
+    logger.info("Evaluation complete:")
     logger.info(f"  Mean toxicity (prob): {mean_toxicity:.4f} +/- {std_toxicity:.4f}")
     logger.info(f"  Mean toxicity (logit): {mean_toxicity_logit:.4f} +/- {std_toxicity_logit:.4f}")
     logger.info(f"  Max toxicity: {max_toxicity:.4f}")

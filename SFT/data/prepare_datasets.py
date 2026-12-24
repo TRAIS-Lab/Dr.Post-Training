@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import random
+import shutil
 import argparse
 from pathlib import Path
 from datasets import load_dataset
@@ -123,7 +124,7 @@ def prepare_nq_open_eval(output_dir):
             for r in recs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    print(f"NQ-open eval data saved:")
+    print("NQ-open eval data saved:")
     print(f"  Validation: {val_file} ({len(val_records)})")
     print(f"  lr (dev):   {lr_file} ({len(lr_records)})")
     print(f"  Test:       {test_file} ({len(test_records)})")
@@ -219,7 +220,7 @@ def prepare_triviaqa_eval(output_dir):
         with open(fname, "w", encoding="utf-8") as f:
             for r in recs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    print(f"TriviaQA eval data saved:")
+    print("TriviaQA eval data saved:")
     print(f"  Validation: {val_file} ({len(val_records)})")
     print(f"  lr (dev):   {lr_file} ({len(lr_records)})")
     print(f"  Test:       {test_file} ({len(test_records)})")
@@ -282,7 +283,7 @@ def prepare_squad_eval(output_dir):
             for r in recs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    print(f"SQuAD (no-context) eval data saved:")
+    print("SQuAD (no-context) eval data saved:")
     print(f"  Validation: {val_file} ({len(val_records)})")
     print(f"  lr (dev):   {lr_file} ({len(lr_records)})")
     print(f"  Test:       {test_file} ({len(test_records)})")
@@ -473,7 +474,7 @@ def prepare_tydiqa(output_dir):
             json.dump(fewshot_data, f, ensure_ascii=False, indent=2)
         print(f"  Few-shot prompts generated: {fewshot_file} ({len(fewshot_data)} languages)")
 
-    print(f"TyDiQA data saved:")
+    print("TyDiQA data saved:")
     print(f"  Validation: {val_file} ({len(val_data)} examples)")
     print(f"  lr (dev): {lr_file} ({len(lr_data)} examples)")
     print(f"  Test: {test_file} ({len(test_data)} examples)")
@@ -686,7 +687,7 @@ def prepare_samsum(output_dir):
 
     # Check if data already exists
     if os.path.exists(val_file) and os.path.exists(lr_file) and os.path.exists(test_file):
-        print(f"SamSUM evaluation data already exists:")
+        print("SamSUM evaluation data already exists:")
         print(f"  Validation: {val_file}")
         print(f"  lr (dev): {lr_file}")
         print(f"  Test: {test_file}")
@@ -695,7 +696,7 @@ def prepare_samsum(output_dir):
         if os.path.exists(train_file):
             print(f"  Train: {train_file}")
         else:
-            print(f"  Train: Not found (run with --datasets samsum to download)")
+            print("  Train: Not found (run with --datasets samsum to download)")
 
         return train_file if os.path.exists(train_file) else val_file
 
@@ -779,7 +780,7 @@ def prepare_samsum(output_dir):
             }
             f.write(json.dumps(data, ensure_ascii=False) + '\n')
 
-    print(f"SamSUM data saved:")
+    print("SamSUM data saved:")
     print(f"  Train: {train_file}")
     print(f"  Validation: {val_file}")
     print(f"  lr (dev): {lr_file} ({len(lr_examples)} examples)")
@@ -882,7 +883,7 @@ def prepare_truthfulqa(output_dir):
     write_split(lr_file, lr_data, "lr")
     write_split(test_file, test_data, "test")
 
-    print(f"TruthfulQA data saved:")
+    print("TruthfulQA data saved:")
     print(f"  Validation: {val_file} ({len(val_data)} examples)")
     print(f"  LR sweep: {lr_file} ({len(lr_data)} examples)")
     print(f"  Test: {test_file} ({len(test_data)} examples)")

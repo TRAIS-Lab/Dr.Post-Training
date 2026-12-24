@@ -59,11 +59,11 @@ def fmt(v, width=8):
 def print_breakdown_table(entries, out, scoring_filter="compress"):
     """Print detailed breakdown table filtered to one scoring method."""
     out.write("=" * 90 + "\n")
-    out.write(f"  Benchmark 1: Per-Component Breakdown\n")
+    out.write("  Benchmark 1: Per-Component Breakdown\n")
     out.write(f"  Scoring: {scoring_filter} (score_compression=normal-64x64, kappa=4096)\n")
-    out.write(f"  Configs: n=8 T=512 m=1, n=2 T=1024 m=1 (same across all models)\n")
+    out.write("  Configs: n=8 T=512 m=1, n=2 T=1024 m=1 (same across all models)\n")
     out.write("=" * 90 + "\n")
-    out.write(f"""
+    out.write("""
   Components:
     forward    — merged-batch forward pass (n+m samples)
     backward   — merged-batch backward pass, containing:

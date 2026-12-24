@@ -105,7 +105,7 @@ def compute_accuracy(args, model, tokenizer, batch_size: int = 4, max_new_tokens
     dump_generations(args, "nq_open", _rows, tokenizer)
     em_mean = em_total / n if n else 0.0
     f1_mean = f1_total / n if n else 0.0
-    print(f"\nNQ-open Results:")
+    print("\nNQ-open Results:")
     print(f"  EM: {em_mean*100:.2f}  F1: {f1_mean*100:.2f}  n={n}")
     # Standardized result schema: f1_score / exact_match on 0-100 scale,
     # matching tydiqa.py. Older clients reading "f1"/"em" still work.

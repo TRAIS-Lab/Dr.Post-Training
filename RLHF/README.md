@@ -19,8 +19,7 @@ All methods use **LoRA training** (no MeSO compression). Each method has a YAML 
 | `IIF-LoRA.yaml`         | IIF       | Pre-filter rollout before PPO epochs           |
 | `LayerWiseSubset-LoRA.yaml`   | LayerWiseSubset | Per-layer curation with exact (`pip`) scoring |
 | `GlobalSubset-LoRA.yaml`      | GlobalSubset    | Global curation with exact scoring (`subset_mode: one_pass`, single backward like LayerWiseSubset; the un-hooked value head then trains on the full mini-batch) |
-| `BlockWiseSubset-LoRA.yaml`   | GroupWiseSubset (block)    | Per-transformer-block curation: all hooked LoRA layers of a block select jointly (single backward) |
-| `SublayerWiseSubset-LoRA.yaml`| GroupWiseSubset (sublayer) | Per attention / MLP sub-block curation (single backward) |
+| `{IIF,GlobalSubset,LayerWiseSubset}-LoRA-cmp.yaml` | as above | Compressed scoring backend (dense Gaussian 64×64) for the exact-vs-compressed table |
 
 **Curation Methods:**
 - **NA**: No data curation (baseline)
@@ -139,11 +138,11 @@ Each config directory contains a `defaults.yaml` and one YAML per method:
 configs/toxicity/
   defaults.yaml          # shared: model, reward_model, PPO params, LR, LoRA
   FullTraining-LoRA.yaml     # method only (everything else from defaults)
-  IIF-LoRA.yaml          # method + compression
-  LayerWiseSubset-LoRA.yaml    # method + compression
-  GlobalSubset-LoRA.yaml       # method + compression
-  BlockWiseSubset-LoRA.yaml    # group-wise curation (per block)
-  SublayerWiseSubset-LoRA.yaml # group-wise curation (per attention / MLP sub-block)
+  TargetOnly-LoRA.yaml       # method + n_val / epochs / max_steps (trains on the target prompts only)
+  IIF-LoRA.yaml              # method only (exact scoring)
+  LayerWiseSubset-LoRA.yaml  # method + scoring.method: pip
+  GlobalSubset-LoRA.yaml     # method + subset_mode: one_pass + scoring.method: pip
+  <Method>-LoRA-cmp.yaml     # IIF / GlobalSubset / LayerWiseSubset with scoring.method: compress, normal-64*64
 ```
 
 #### defaults.yaml (shared experiment settings)

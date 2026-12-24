@@ -24,7 +24,7 @@ applied; no re-normalization across micro-batches is done.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 import torch.distributed as dist
@@ -40,7 +40,6 @@ except ImportError:  # pragma: no cover
     pad_input = unpad_input = rearrange = index_first_axis = None
 
 from .selection_rules import (
-    SelectionRule,
     group_ids_from_uids,
     normalize_layer_scores,
     recentered_advantage_shift,

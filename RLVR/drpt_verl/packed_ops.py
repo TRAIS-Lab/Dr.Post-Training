@@ -151,7 +151,6 @@ def compute_selected_gradients_packed_vectorized(
 
     total_tokens = grad_output.shape[0]
     device = grad_output.device
-    dtype = grad_output.dtype
 
     # Compute sample IDs for all tokens (reuse if provided)
     if sample_ids is None:

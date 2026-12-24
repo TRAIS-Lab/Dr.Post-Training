@@ -30,7 +30,6 @@ import torch
 import torch.nn.functional as F
 from torch.autograd import Function
 
-from ..compression_mode import CompressionMode
 from .utils import (
     augment_input_for_bias,
     split_train_val_batch,

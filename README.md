@@ -1,12 +1,14 @@
 # Dr. Post-Training
 
-This is the implementation of *Dr. Post-Training: A Data Regularization Perspective on LLM Post-Training*.
+This is the official implementation of [Dr. Post-Training: A Data Regularization Perspective on LLM Post-Training](https://arxiv.org/abs/2605.07063) (ICLR 2027).
 
 ## Getting Started
 
 The trainer of SFT and RLHF is implemented in plain PyTorch without advanced distributed training frameworks (e.g., DeepSpeed, FairScale, or Hugging Face Accelerator) to maximize clarity and ease of understanding. For large-scale training, we provide our implementation in the RLVR experiment with [Verl](https://github.com/volcengine/verl) (Ray-based distributed RL) with vLLM for fast generation.
 
 ```bash
+git clone --recursive https://github.com/TRAIS-Lab/Dr.Post-Training.git
+
 # The RLVR experiment builds on verl, included as a git submodule pinned to upstream commit
 # 65eb5a15058d73ef54064092222b7af67d658241 (https://github.com/volcengine/verl, v0.7.0 + 74 commits).
 # In a git checkout: clone with --recursive, or initialize the submodule afterwards

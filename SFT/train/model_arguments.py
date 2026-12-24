@@ -4,7 +4,7 @@ Model arguments for SFT experiments.
 
 import logging
 from dataclasses import dataclass, field
-from typing import List, Optional, Union
+from typing import List, Optional
 
 logger = logging.getLogger(__name__)
 

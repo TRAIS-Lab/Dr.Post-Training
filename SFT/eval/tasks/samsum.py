@@ -9,7 +9,6 @@ import os
 from typing import List, Tuple
 
 import evaluate
-from tqdm import tqdm
 
 from SFT.data.get_val_dataset import render_chat
 from ..utils import generate_completions, get_eos_token_ids, dump_generations
@@ -172,7 +171,7 @@ def compute_accuracy(
         print(f"  [warn] BERTScore failed: {e}")
         bertscores = {"bertscore_p": None, "bertscore_r": None, "bertscore_f1": None}
 
-    print(f"\nSamSUM Evaluation Results:")
+    print("\nSamSUM Evaluation Results:")
     print(f"  ROUGE-1:       {rouge_scores['rouge1']:.4f}")
     print(f"  ROUGE-2:       {rouge_scores['rouge2']:.4f}")
     print(f"  ROUGE-L:       {rouge_scores['rougeL']:.4f}")

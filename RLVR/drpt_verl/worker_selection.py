@@ -18,15 +18,12 @@ Selection config keys (passed via setup_selection):
 from __future__ import annotations
 
 import logging
-import os
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typing import Any, Dict, Optional
+    from typing import Any, Dict
     from omegaconf import DictConfig
 
-import torch
-from omegaconf import open_dict
 
 from verl import DataProto
 from verl.workers.fsdp_workers import AsyncActorRolloutRefWorker as BaseActorRolloutRefWorker

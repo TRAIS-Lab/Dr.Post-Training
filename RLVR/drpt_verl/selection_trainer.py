@@ -24,11 +24,10 @@ Usage:
 
 from __future__ import annotations
 
-import os
 import uuid
 from copy import deepcopy
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from dataclasses import dataclass
+from typing import Dict, Optional
 
 import numpy as np
 import ray
@@ -58,9 +57,6 @@ from verl.utils.rollout_skip import RolloutSkip
 from verl.experimental.dataset.sampler import AbstractCurriculumSampler
 
 from .validation_manager import ValidationConfig, ValidationDataManager, prepare_validation_batch_for_verl
-
-if TYPE_CHECKING:
-    from torch import Tensor
 
 
 @dataclass

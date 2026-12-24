@@ -8,9 +8,8 @@ gradients during the separate-batch training workflow.
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Any, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, List, Optional, Tuple, Union
 
-import torch
 from torch import Tensor
 
 if TYPE_CHECKING:
@@ -179,7 +178,6 @@ class ValidationCache:
                 )
 
             # Import here to avoid circular dependency
-            from .selection.utils import augment_input_for_bias
 
             # Determine if bias exists from compressor's layer info
             # For now, assume bias handling is done externally

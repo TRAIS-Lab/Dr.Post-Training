@@ -9,7 +9,6 @@ import json
 import logging
 import os
 import sys
-import time
 import warnings
 
 import datasets
@@ -31,7 +30,6 @@ from drpt import (
     GradientHook,
     setup_model_compressors,
     create_sample_inputs,
-    CompressionMode,
     SELECTION_METHODS,
     build_layer_groups,
     describe_layer_groups,
@@ -247,7 +245,7 @@ def main():
         )
 
         model = get_peft_model(model, lora_config)
-        logger.info(f"Applied LoRA to model using PEFT.")
+        logger.info("Applied LoRA to model using PEFT.")
         model.print_trainable_parameters()
 
         # For checkpointing
@@ -333,11 +331,6 @@ def main():
             "proj_type": method,
         }, f"{method}-{dim}"
 
-    _identity_sparsifier = {
-        "proj_dim": -1, "proj_max_batch_size": 64,
-        "proj_seed": training_args.seed, "device": str(training_args.device),
-        "proj_type": "identity",
-    }
     _identity_projector = {
         "proj_dim": -1, "proj_max_batch_size": 64,
         "proj_seed": training_args.seed, "device": str(training_args.device),

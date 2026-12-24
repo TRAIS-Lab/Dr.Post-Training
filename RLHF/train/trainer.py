@@ -279,7 +279,7 @@ class LayerWiseSubsetPPOTrainer:
         logger.info("LayerWiseSubsetPPOTrainer Configuration")
         logger.info(f"  Method: {self.method}")
         if self.method == "IIF":
-            logger.info(f"  IIF: Pre-filter entire rollout before PPO epochs")
+            logger.info("  IIF: Pre-filter entire rollout before PPO epochs")
         if self.method != "NA":
             logger.info(f"  Filter fraction (negative samples to drop): {self.filter_frac}")
             if getattr(self.args, 'use_validation_set', False) and self.val_dataset is not None:
@@ -287,7 +287,7 @@ class LayerWiseSubsetPPOTrainer:
                 val_batch_size = getattr(self.args, 'val_batch_size', 1)
                 logger.info(f"  Validation: fixed dataset (n_val={n_val}, batch_size={val_batch_size}/step)")
             else:
-                logger.info(f"  Validation: self-reference (training buffer)")
+                logger.info("  Validation: self-reference (training buffer)")
             logger.info(f"  Second-order curation: {self.use_second_order}")
         logger.info(f"  Loss reduction: {self.loss_reduction}")
         logger.info(f"  KL coefficient: {self.kl_ctl.value} ({'adaptive' if self.adap_kl_ctrl else 'fixed'})")
@@ -299,7 +299,7 @@ class LayerWiseSubsetPPOTrainer:
         logger.info(f"  Mini-batch size: {self.mini_batch_size}")
         logger.info(f"  PEFT model: {self.is_peft_model}")
         if self.is_peft_model:
-            logger.info(f"  Reference: using disable_adapter() on policy model")
+            logger.info("  Reference: using disable_adapter() on policy model")
         else:
             logger.info(f"  Reference model: {'shared layers' if self.ref_model is not None else 'None'}")
         logger.info("=" * 60)
@@ -860,7 +860,6 @@ class LayerWiseSubsetPPOTrainer:
         Returns:
             Dictionary of statistics
         """
-        batch_size = query_ids.shape[0]
         query_len = query_ids.shape[1]
         response_len = response_ids.shape[1]
 

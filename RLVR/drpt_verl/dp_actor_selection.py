@@ -34,7 +34,7 @@ hook, the validation normalisation and the training loss all follow the same mod
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List
 
 import torch
 import torch.distributed as dist
@@ -603,8 +603,6 @@ class DataParallelPPOActorWithSelection(DataParallelPPOActor):
         if not self._is_selection_enabled():
             return
 
-        rank = _get_rank()
-
         num_val_layers = self.grad_hook._val_cache.get_num_captured()
         if num_val_layers == 0:
             logger.warning("No validation gradients captured! Selection may not work.")
@@ -841,7 +839,6 @@ class DataParallelPPOActorWithSelection(DataParallelPPOActor):
         from verl.trainer.ppo import core_algos
         from verl.utils.py_functional import append_to_dict
         import verl.utils.torch_functional as verl_F
-        from verl.utils.torch_functional import masked_mean
 
         self.actor_module.train()
 
