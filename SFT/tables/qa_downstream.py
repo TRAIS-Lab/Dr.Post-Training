@@ -1,5 +1,6 @@
 """Paper tables: sft_downstream.tex (tab:SFT-downstream), sft_qa_ppl.tex (adxtab:sft-qa-ppl), sft_qa_matrix_lora.tex /
-sft_qa_matrix_full.tex / sft_qa_matrix_meso.tex (adxtab:sft-qa-matrix-lora / -full / -meso), sft_ablation.tex (adxtab:sft-ablation).
+sft_qa_matrix_full.tex / sft_qa_matrix_meso.tex (adxtab:sft-qa-matrix-lora / -full / -meso), sft_ablation.tex (adxtab:sft-ablation),
+sft_layer_normalized.tex (adxtab:sft-layer-normalized).
 
 Experiments run on : one node with 4x A40
 Launcher           : SFT/train/qa_matrix_task.sh <setting> <yaml> <seed> (train.sh, then eval.sh --batch_size 64 --n_test 500) over the
@@ -18,8 +19,9 @@ Usage              : python SFT/tables/qa_downstream.py [--scan] [--report] [--r
 
 Backends: exact = GIP, compressed = normal-64*64 (k = 4 of n = 8, 16 target examples, m = 1 target example per step). Layouts:
 sft_downstream = the three main update rules under LoRA with exact scoring + Target-Only; sft_qa_matrix_<ft> = five update rules (+ Target-Only) x setting x
-{Exact, Compressed}; sft_ablation = Full-Training, the two Random Subset controls, Global Subset, its layer-normalized variant and
-Layer-Wise Subset (all curated rows compressed, the backend of the layer-normalized control) x setting x fine-tuning method;
+{Exact, Compressed}; sft_ablation = Full-Training, the two Random Subset controls, Global Subset and Layer-Wise Subset (exact) x setting x
+fine-tuning method; sft_layer_normalized = Full-Training, Global Subset, its layer-normalized variant and Layer-Wise Subset (all curated rows
+compressed, the backend of the layer-normalized runs) x setting x fine-tuning method;
 sft_qa_ppl = Full-Training / Global (exact) / Layer-Wise (exact) / Target-Only, final evaluation perplexity, rows = setting x fine-tuning.
 Target-Only (no pool, no scoring): in Table 2 (sft_downstream) it is a plain fourth row that competes for bold like every other row; in the
 appendix tables it is listed after a rule and bold = best pool-based arm. Table 2 shows its early-stopped runs (50 steps, runs/target_only_ms50, SFT/train/qa_target_only_ms50_task.sh; csv variant ms50), the appendix
@@ -246,29 +248,30 @@ def matrix(c: Cells, ft: str) -> str:
     return "\n".join(L + ["\t\\bottomrule", r"\end{tabular}"]) + "\n"
 
 
-CONTROL_ROWS = [("Full-Training", "FullTraining", "-", ""), ("Global Random Subset", "GlobalSubset", "-", "random"),
-                ("Layer-Wise Random Subset", "LayerWiseSubset", "-", "random"), None,
-                ("Global Subset", "GlobalSubset", CMP, ""), ("Global Subset, layer-normalized scores", "GlobalSubset", CMP, "lnorm"),
-                ("Layer-Wise Subset", "LayerWiseSubset", CMP, ""), None, *TO_ROWS]
+RANDOM_ROWS = [("Full-Training", "FullTraining", "-", ""), ("Global Random Subset", "GlobalSubset", "-", "random"),
+               ("Layer-Wise Random Subset", "LayerWiseSubset", "-", "random"), None,
+               ("Global Subset", "GlobalSubset", EXACT, ""), ("Layer-Wise Subset", "LayerWiseSubset", EXACT, "")]
+LNORM_ROWS = [("Full-Training", "FullTraining", "-", ""), None,
+              ("Global Subset", "GlobalSubset", CMP, ""), ("Global Subset, layer-normalized scores", "GlobalSubset", CMP, "lnorm"),
+              ("Layer-Wise Subset", "LayerWiseSubset", CMP, "")]
 
 
-def controls(c: Cells) -> str:
-    """Random Subset and layer-normalized controls next to the compressed curated endpoints, columns = setting x fine-tuning."""
+def controls(c: Cells, control_rows) -> str:
+    """Control rows (RANDOM_ROWS or LNORM_ROWS) next to the two curated endpoints, columns = setting x fine-tuning."""
     keys = [(s, ft) for s in SETTINGS for ft in FTS]
-    rows = [r for r in CONTROL_ROWS if r is None or any(full(c.v(s, ft, r[1], r[2], r[3])) for s, ft in keys)]
+    rows = [r for r in control_rows if r is None or any(full(c.v(s, ft, r[1], r[2], r[3])) for s, ft in keys)]
     arms = [r for r in rows if r]
-    pool = [r for r in arms if r[1] != "TargetOnly"]   # Target-Only is shown but never bold
     L = [r"\begin{tabular}{l " + " ".join("c" * len(FTS) for _ in SETTINGS) + "}", "\t\\toprule",
          "\t" + mrow(2, r"\textbf{Method}") + " & " + " & ".join(f"\\multicolumn{{{len(FTS)}}}{{c}}{{{SETTING_TEX[s]}}}" for s in SETTINGS) + r" \\",
          "\t" + cmid(2, len(SETTINGS), len(FTS)),
          "\t & " + " & ".join(FT_SHORT[ft] for _ in SETTINGS for ft in FTS) + r" \\", "\t\\midrule"]
-    best = {k: bolds([c.v(k[0], k[1], m, b, v) for _, m, b, v in pool]) for k in keys}
+    best = {k: bolds([c.v(k[0], k[1], m, b, v) for _, m, b, v in arms]) for k in keys}
     for r in rows:
         if r is None:
             L.append("\t\\midrule")
             continue
         label, m, b, v = r
-        bo = [best[k][pool.index(r)] if r in pool else False for k in keys]
+        bo = [best[k][arms.index(r)] for k in keys]
         L.append(f"\t{label} & " + " & ".join(cell(c.v(s, ft, m, b, v), bo[j]) for j, (s, ft) in enumerate(keys)) + r" \\")
     return "\n".join(L + ["\t\\bottomrule", r"\end{tabular}"]) + "\n"
 
@@ -369,7 +372,8 @@ def main() -> int:
     completeness(c)
     if args.report:
         report(c)
-    files = {"sft_downstream.tex": downstream(c), "sft_qa_ppl.tex": qa_ppl(c), "sft_ablation.tex": controls(c),
+    files = {"sft_downstream.tex": downstream(c), "sft_qa_ppl.tex": qa_ppl(c), "sft_ablation.tex": controls(c, RANDOM_ROWS),
+             "sft_layer_normalized.tex": controls(c, LNORM_ROWS),
              **{f"sft_qa_matrix_{ft.lower()}.tex": matrix(c, ft) for ft in FTS}}
     return emit(files, args, __file__, src, note="Llama-3.2-1B question answering, 5 seeds, final checkpoint")
 

@@ -27,7 +27,7 @@ FAMILIES = [
          tables={"sft_downstream.tex": "tab:SFT-downstream", "sft_qa_ppl.tex": "adxtab:sft-qa-ppl",
                  "sft_qa_matrix_lora.tex": "adxtab:sft-qa-matrix-lora", "sft_qa_matrix_full.tex": "adxtab:sft-qa-matrix-full",
                  "sft_qa_matrix_meso.tex": "adxtab:sft-qa-matrix-meso",
-                 "sft_ablation.tex": "adxtab:sft-ablation"}),
+                 "sft_ablation.tex": "adxtab:sft-ablation", "sft_layer_normalized.tex": "adxtab:sft-layer-normalized"}),
     dict(script="SFT/tables/qa_bias_variance.py", machine="a40",
          results="$DRPT_RESULTS/SFT/theory-probe/results/partition/<setting>-step<step>-s42.partition.json (gram_probe.py -> partition_bv.py) + SFT/tables/data/qa_runs.csv (perplexity row)",
          tables={"qa_bias_variance.tex": "tab:bias-variance-measured", "qa_bias_variance_full.tex": "adxtab:bias-variance-measured"}),
