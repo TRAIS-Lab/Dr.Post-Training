@@ -305,6 +305,9 @@ def compute_scores_gip(
             contracted = torch.bmm(
                 train_grad_output.permute(0, 2, 1), train_input
             ).flatten(start_dim=1)  # [B, O*I]
+            # fp32 Gram: a bf16 result keeps ~3 significant digits, enough to flip close subset choices
+            # in greedy / exact-projection selection.
+            contracted = contracted.float()
             similarity = torch.matmul(contracted, contracted.T)
     else:
         # 2D case: Hadamard of dot products (true ghost, efficient)
@@ -519,6 +522,30 @@ def compute_embedding_scores(
     else:
         scores = (train_go * val_at_positions).sum(dim=-1)  # [B]
     return scores
+
+
+def compute_embedding_similarity(train_go: Tensor, train_ids: Tensor) -> Tensor:
+    """
+    Train-train similarity <G_b, G_c> of per-sample Embedding gradients, never materializing [V, D]:
+
+        G_b = Σ_s onehot(train_ids[b, s]) ⊗ train_go[b, s]
+        <G_b, G_c> = Σ_{s, t} [train_ids[b, s] == train_ids[c, t]] · (train_go[b, s] · train_go[c, t])
+
+    Args:
+        train_go: Training grad_output [B, S, D] or [B, D]
+        train_ids: Training token IDs [B, S] or [B]
+
+    Returns:
+        similarity: [B, B] in fp32
+    """
+    go = train_go.float()
+    ids = train_ids
+    if go.dim() == 2:
+        go = go.unsqueeze(1)
+        ids = ids.unsqueeze(1)
+    dots = torch.einsum('bsd,ctd->bcst', go, go)                       # [B, B, S, S]
+    same = ids[:, None, :, None] == ids[None, :, None, :]              # [B, B, S, S]
+    return (dots * same).sum(dim=(2, 3))
 
 
 def compute_embedding_val_gradient(

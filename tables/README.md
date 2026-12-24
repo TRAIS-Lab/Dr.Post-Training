@@ -7,13 +7,16 @@ scripts live next to the experiments that produced the numbers, one per table fa
 |---|---|---|---|
 | Qwen3-1.7B-Base SFT (main + appendix k / target-size tables) | `SFT/tables/qwen_capability.py` | H200 cluster | `$DRPT_RESULTS/SFT/runs/<run>/*_results.greedy.json` |
 | Llama-3.2-1B QA (Table 1, perplexity, QA matrices, controls) | `SFT/tables/qa_downstream.py` | A40 cluster | `$DRPT_RESULTS/SFT/runs/<run>/{<target>_results.json, evaluation_results.json}` with `--scan`; otherwise the local (gitignored) per-run export `SFT/tables/data/qa_runs.csv` |
+| Measured bias, exposed variance and one-step error along the partition spectrum (main text + appendix) | `SFT/tables/qa_bias_variance.py` | A40 cluster | `$DRPT_RESULTS/SFT/theory-probe/results/partition/<setting>-step<step>-s42.partition.json`; perplexity row from `SFT/tables/data/qa_runs.csv` |
+| Top-k vs exact projection (appendix) | `SFT/tables/qa_projection_ablation.py` | A40 cluster | `$DRPT_RESULTS/SFT/runs{,_projection}/<run>/{<target>_results.json, evaluation_results.json}` |
+| GREATS settings at 7–8B (Mistral-7B → TyDiQA, Llama-3-8B → SAMSum; held-out perplexity) | `SFT/tables/greats_settings.py` | GH200 cluster | `$DRPT_RESULTS/SFT/runs/<run>/{<target>_results.json, evaluation_results.json}` (adapters evaluated unmerged) |
 | System-efficiency benchmarks (overhead, score cost, memory, timing grids) | `SFT/tables/system_efficiency.py` | A40 cluster | `SFT/benchmark/results/paper/{breakdown,breakdown_checkpointing,scoring}/*.json` (local, gitignored) |
 | System-efficiency benchmark on one H200 (Qwen3-8B-Base, Hopper kernels; not in the paper) | `SFT/tables/system_efficiency_h200.py` | H200 cluster | `SFT/benchmark/results/paper/h200/{breakdown,breakdown_checkpointing,scoring}/*.json` (local, gitignored) |
 | Per-component timing of real QA steps | `SFT/tables/qa_timing.py` | A40 cluster | `SFT/benchmark/results/paper/{qa_profile,qa_throughput}/<run>/` (local, gitignored) |
 | RLHF final-adapter toxicity under four judges, exact vs compressed | `RLHF/tables/scoring_backend.py` | H200 cluster | `$DRPT_RESULTS/RLHF/<run>/rescore_final.json` |
 | RLVR accuracy at selected rounds | `RLVR/tables/accuracy.py` | W&B (`verl_grpo_math`) | read directly from W&B (5 seeds per method, matched by run name) |
 
-The three tables without measurements (`bias_exposure.tex`, `scoring_comparison.tex`, `experiment_overview.tex`) are derived from
+The four tables without measurements (`bias_exposure.tex`, `scoring_comparison.tex`, `experiment_overview.tex`, `partition_groups.tex`) are derived from
 the method definitions and the experiment design and are the only hand-maintained bodies. `tables/registry.py` is the authoritative list; it maps every
 `Tables/*.tex` to its family, machine and result files.
 

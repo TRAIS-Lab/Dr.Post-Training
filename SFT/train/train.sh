@@ -3,7 +3,7 @@
 #
 # Yaml keys forwarded to train.py besides the shared ones: init_eot_from_eos (Qwen3 <|im_end|> row init),
 # loss_reduction (sample_mean | token_mean; the paper uses sample_mean), score_normalization (none | layer_meanabs |
-# layer_std, layer-normalized Global Subset control), selection_mode (topk | random), lora_target_modules (comma-separated
+# layer_std, layer-normalized Global Subset control), selection_mode (topk | random | projection), lora_target_modules (comma-separated
 # module-name suffixes, e.g. q_proj,k_proj; default all-linear), add_bos (BOS id on every sequence), chat_template (less_tulu),
 # subset_sampler / subset_seed (how and with which fixed seed the pool subset is drawn), target_max_seq_length, torch_dtype /
 # bf16 (float32 weights; bf16: false turns bf16 autocast off), stop_at_step (end early, LR

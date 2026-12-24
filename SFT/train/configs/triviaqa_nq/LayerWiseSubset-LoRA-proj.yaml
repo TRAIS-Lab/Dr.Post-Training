@@ -1,0 +1,12 @@
+# LayerWiseSubset with LoRA, exact GIP scores, EXACT PROJECTION selection (rebuttal ablation, Nov 2026): every scored layer
+# solves its own Eq. 2 exactly, argmin_{|S_l|=k} ||g_S^(l) - g*^(l)||^2 over all C(8,4) = 70 subsets, using that layer's
+# train-train Gram (redundancy term at full weight). Otherwise identical to LayerWiseSubset-LoRA-gip.
+method: LayerWiseSubset
+finetuning: LoRA
+learning_rate: 1.00e-04
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.1
+selection_mode: projection
+scoring:
+  method: gip

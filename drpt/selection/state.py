@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 import torch
 
-from ..utils import greedy_selection, topk_selection, negative_filtering
+from ..utils import exact_projection_selection, greedy_selection, topk_selection, negative_filtering
 
 
 class SelectionState(ABC):
@@ -57,7 +57,8 @@ class SelectionState(ABC):
             device: Device for tensors
             dtype: Data type for tensors
             use_second_order: If True, use greedy curation with second-order interactions
-            selection_mode: "topk" (select top frac) or "filtering" (drop bottom frac of negative)
+            selection_mode: "topk" (select top frac), "filtering" (drop bottom frac of negative), "random"
+                            (Random Subset control) or "projection" (exact Eq. 2 projection, needs the similarity)
             record_selections: If True, record selected indices and scores per layer for case study
         """
         self.train_batch_size = train_batch_size
@@ -66,7 +67,9 @@ class SelectionState(ABC):
         self.lr = lr
         self.device = device
         self.dtype = dtype
-        self.use_second_order = use_second_order
+        # "projection" (exact Eq. 2 by enumeration) needs the train-train similarity, so it turns on
+        # the second-order path; the similarity then feeds the projection, not greedy selection.
+        self.use_second_order = use_second_order or selection_mode == "projection"
         self.selection_mode = selection_mode
         # Random Subset control ("random" mode): CPU generator owned by the strategy so the
         # draws are reproducible per run seed and independent of the global RNG.
@@ -188,6 +191,8 @@ class SelectionState(ABC):
         """
         if self.selection_mode == "random":
             return self._random_subset(scores.shape[0])
+        if self.selection_mode == "projection":
+            return self._projection_subset(scores, similarity, self.num_selected)
 
         # Apply lr scaling (top-k and sign-based filtering are invariant to a positive
         # scale, so the multiply is only needed when scores are combined with similarities)
@@ -220,6 +225,17 @@ class SelectionState(ABC):
         if similarity is not None:
             similarity = similarity / (scale * scale)
         return scores, similarity
+
+    def _projection_subset(self, scores: Tensor, similarity: "Optional[Tensor]", k: int) -> Tensor:
+        """Exact projection (selection_mode="projection"): argmin_{|S|=k} ||g_S - g_target||^2 by enumeration."""
+        if similarity is None:
+            raise RuntimeError("selection_mode='projection' needs the train-train similarity "
+                               "(second-order path); none was computed for this layer/step")
+        if getattr(self, "_uniform_items", False) or self.tokens_per_sample is None:
+            return exact_projection_selection(scores, similarity, k)
+        return exact_projection_selection(scores, similarity, k,
+                                          item_counts=self.tokens_per_sample,
+                                          train_total=self.train_total_tokens_tensor)
 
     def _random_subset(self, n: int) -> Tensor:
         """
@@ -524,6 +540,9 @@ class GlobalSubsetState(SelectionState):
         """Apply lr scaling and the configured selection rule to accumulated scores."""
         if self.selection_mode == "random":
             return self._random_subset(self.train_batch_size)
+        if self.selection_mode == "projection":
+            return self._projection_subset(grad_dot_scores, similarity_matrix,
+                                           max(1, int(self.train_batch_size * self.frac)))
         scores = grad_dot_scores * self.lr
 
         similarity = None

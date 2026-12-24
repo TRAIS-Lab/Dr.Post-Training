@@ -339,6 +339,74 @@ def topk_selection(scores, k: int):
     return selected_indices
 
 
+_PROJECTION_SUBSETS: dict = {}
+_PROJECTION_MAX_SUBSETS = 200_000
+
+
+def _projection_subsets(n: int, k: int, device):
+    """All k-subsets of range(n): index rows [C, k] (long) and 0/1 indicator rows [C, n] (float64), cached per device."""
+    key = (n, k, str(device))
+    hit = _PROJECTION_SUBSETS.get(key)
+    if hit is None:
+        import itertools
+        import math
+        if math.comb(n, k) > _PROJECTION_MAX_SUBSETS:
+            raise ValueError(f"exact projection enumerates C({n},{k}) = {math.comb(n, k)} subsets "
+                             f"(> {_PROJECTION_MAX_SUBSETS}); use topk or greedy selection instead")
+        combos = torch.tensor(list(itertools.combinations(range(n), k)), dtype=torch.long)
+        indicator = torch.zeros(combos.shape[0], n, dtype=torch.float64)
+        indicator.scatter_(1, combos, 1.0)
+        hit = (combos.to(device), indicator.to(device))
+        _PROJECTION_SUBSETS[key] = hit
+    return hit
+
+
+def exact_projection_selection(scores, similarity, k: int, item_counts=None, train_total=None):
+    """
+    Exact Euclidean projection of the target gradient onto the subset-mean feasible set (Eq. 2 of the paper),
+    solved by enumerating every k-subset:
+
+        S* = argmin_{|S| = k} || g_S - g_target ||^2
+           = argmin_{|S| = k} r_S^2 * 1_S^T Sim 1_S - 2 r_S * 1_S^T s       (constant ||g_target||^2 dropped)
+
+    with the drpt-normalized quantities s_b = <G_b, g_target> / N_train and Sim_bb' = <G_b, G_b'> / N_train^2
+    (G_b the gradient of sample b's summed loss items, N_train the item count of the training batch), and
+    r_S = N_train / sum_{b in S} c_b the factor that turns the drpt-normalized sum over S into the update g_S
+    (the loss restricted to S). Under the "sample_mean" convention every c_b = 1, so r_S = n / k.
+
+    Unlike top-k (alignment term only) and greedy selection (GREATS: lr-weighted second-order term, greedy),
+    this keeps the redundancy term 1_S^T Sim 1_S at full weight and solves the combinatorial problem exactly.
+    Cost: C(n, k) subsets (70 for n = 8, k = 4), one small matmul; no host synchronization.
+
+    Arguments:
+    - scores: [n] per-sample alignment scores s_b (drpt-normalized, as passed to the selection rules).
+    - similarity: [n, n] train-train similarity Sim (same normalization).
+    - k: subset size.
+    - item_counts: optional [n] loss-item counts c_b ("token_mean"); None = one item per sample.
+    - train_total: optional scalar N_train matching item_counts.
+
+    Returns:
+    - selected_indices: [k] long tensor of the minimizing subset (sorted, on the device of scores).
+    """
+    n = scores.shape[0]
+    k = min(k, n)
+    if k >= n:
+        return torch.arange(n, device=scores.device)
+    combos, indicator = _projection_subsets(n, k, scores.device)
+    s = scores.detach().to(torch.float64)
+    sim = similarity.detach().to(torch.float64)
+    sim = 0.5 * (sim + sim.T)
+    quad = ((indicator @ sim) * indicator).sum(dim=1)        # 1_S^T Sim 1_S
+    lin = indicator @ s                                      # 1_S^T s
+    if item_counts is None or train_total is None:
+        r = float(n) / float(k)
+    else:
+        sel_items = indicator @ item_counts.detach().to(torch.float64)
+        r = train_total.detach().to(torch.float64) / sel_items.clamp_min(1e-30)
+    objective = r * r * quad - 2.0 * r * lin
+    return combos[torch.argmin(objective)]
+
+
 def negative_filtering(scores, filter_frac: float = 1.0):
     """
     Filter out negative-influence samples.

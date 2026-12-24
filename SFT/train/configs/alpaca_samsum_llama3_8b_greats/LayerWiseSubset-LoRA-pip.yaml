@@ -1,10 +1,9 @@
-# Layer-Wise Subset with the compressed 64x64 scoring backend of the question-answering protocol
+# Layer-Wise Subset, exact scoring (PIP = GIP), the same backend as GlobalSubset-LoRA in this setting.
 method: LayerWiseSubset
 finetuning: LoRA
 learning_rate: 2.00e-05
 scoring:
-  method: compress
-  compression: normal-64*64
+  method: pip
 lora_r: 8
 lora_alpha: 0.1
 lora_dropout: 0.1

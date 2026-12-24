@@ -144,12 +144,13 @@ def _hook(model, method, granularity, loss_reduction):
 
 
 def run_merged(method, frac=FRAC, subset_mode="one_pass", use_second_order=False,
-               loss_reduction="sample_mean", loss_of=tg.loss_of, granularity="block"):
+               loss_reduction="sample_mean", loss_of=tg.loss_of, granularity="block",
+               selection_mode="topk", scoring_method="pip"):
     model = tg.make_model()
     hook, names = _hook(model, method, granularity, loss_reduction)
     strategy = create_merged_batch_strategy(
         method=method, grad_hook=hook, frac=frac, use_second_order=use_second_order,
-        selection_mode="topk", record_selections=True, scoring_method="pip",
+        selection_mode=selection_mode, record_selections=True, scoring_method=scoring_method,
         subset_mode=subset_mode,
     )
     strategy.execute_training_step(
@@ -162,15 +163,16 @@ def run_merged(method, frac=FRAC, subset_mode="one_pass", use_second_order=False
 
 
 def run_separate(method, frac=FRAC, subset_mode="one_pass", use_second_order=False,
-                 loss_reduction="sample_mean", loss_of=tg.loss_of, granularity="block"):
+                 loss_reduction="sample_mean", loss_of=tg.loss_of, granularity="block",
+                 selection_mode="topk", scoring_method="pip"):
     model = tg.make_model()
     hook, names = _hook(model, method, granularity, loss_reduction)
     strategy = create_separate_batch_strategy(
         method=method, grad_hook=hook, frac=frac, use_second_order=use_second_order,
-        selection_mode="topk", record_selections=True, scoring_method="pip",
+        selection_mode=selection_mode, record_selections=True, scoring_method=scoring_method,
         subset_mode=subset_mode,
     )
-    hook.start_val_capture(scoring_method="pip")
+    hook.start_val_capture(scoring_method=scoring_method)
     model.zero_grad()
     loss_of(model, VAL).backward()
     hook.end_val_capture()
@@ -308,6 +310,63 @@ def test_second_order_merged_matches_separate_and_reference():
           f"(plain top-k: {plain_topk})")
 
 
+# ----------------------------------------------------------------------------- 4b. exact projection
+
+def _projection_reference(train_grads, g_val, keys, k):
+    """All k-subsets ranked by ||(1/k) sum_{b in S} grad lbar_b - g_val||^2 over `keys` (float64)."""
+    import itertools
+    n = len(train_grads)
+    gram = torch.tensor([[dot(a, b, keys) for b in train_grads] for a in train_grads], dtype=torch.float64)
+    lin = torch.tensor([dot(g, g_val, keys) for g in train_grads], dtype=torch.float64)
+    const = dot(g_val, g_val, keys)
+    objective = {}
+    for S in itertools.combinations(range(n), k):
+        idx = list(S)
+        objective[S] = (gram[idx][:, idx].sum() / k ** 2 - 2 * lin[idx].sum() / k + const).item()
+    return objective
+
+
+def _assert_projection_optimal(selected, objective, what):
+    best = min(objective.values())
+    got = objective[tuple(sorted(selected))]
+    spread = max(objective.values()) - best
+    assert got <= best + 1e-6 * max(spread, 1e-30), (
+        f"{what}: selected {sorted(selected)} has ||g_S - g*||^2 = {got:.6e}, optimum {best:.6e}")
+    return min(objective, key=objective.get)
+
+
+def test_exact_projection_selects_the_minimizer():
+    """selection_mode="projection" == argmin_{|S|=k} ||g_S - g_val||^2 (Eq. 2), globally and per layer."""
+    r = ref()
+    obj_global = _projection_reference(r.train, r.g_val, r.hooked, K)
+    topk_global = tuple(sorted(topk_selection(r.scores, K).tolist()))
+    for scoring in ["pip", "gip"]:
+        for mode, run in [("merged", run_merged), ("separate", run_separate)]:
+            out = run("GlobalSubset", selection_mode="projection", scoring_method=scoring)
+            _, selected = global_record(out)
+            best = _assert_projection_optimal(selected, obj_global, f"{mode}/{scoring} GlobalSubset")
+            # the curated update is still the mean over the selected samples
+            expected = r.selected_mean(selected, r.hooked)
+            for key in r.hooked:
+                tol = MERGED_TOL if mode == "merged" else SEP_TOL
+                assert torch.allclose(out["grads"][key], expected[key], **tol), f"{mode}/{scoring}: {key}"
+        print(f"  {scoring} GlobalSubset projection: merged == separate == argmin {list(best)} "
+              f"(objective {obj_global[best]:.4e}; top-k {list(topk_global)} has {obj_global[topk_global]:.4e})")
+    for scoring in ["pip", "gip"]:
+        out = run_merged("LayerWiseSubset", selection_mode="projection", scoring_method=scoring)
+        differs = 0
+        for rec in out["records"]:
+            key = f"{r.names[rec['layer_idx']]}.weight"
+            obj = _projection_reference(r.train, r.g_val, [key], K)
+            _assert_projection_optimal(rec["selected_indices"], obj, f"{scoring} layer {rec['layer_idx']}")
+            topk = tuple(sorted(topk_selection(r.layer_scores(rec["layer_idx"]), K).tolist()))
+            differs += tuple(sorted(rec["selected_indices"])) != topk
+            expected = r.selected_mean(rec["selected_indices"], [key])[key]
+            assert torch.allclose(out["grads"][key], expected, **MERGED_TOL), f"{scoring}: {key}"
+        print(f"  {scoring} LayerWiseSubset projection: every one of {len(out['records'])} layers selects its own "
+              f"argmin ({differs} differ from per-layer top-k); update == mean over S_l")
+
+
 # ----------------------------------------------------------------------------- 5. token_mean
 
 def test_legacy_token_mean_convention_pinned():
@@ -406,6 +465,7 @@ ALL_TESTS = [
     test_layerwise_update_is_per_layer_mean_over_selected,
     test_frac1_reproduces_full_training_every_strategy,
     test_second_order_merged_matches_separate_and_reference,
+    test_exact_projection_selects_the_minimizer,
     test_legacy_token_mean_convention_pinned,
 ]
 

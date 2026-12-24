@@ -26,6 +26,7 @@ compressed 64×64} plus the controls (`SFT/train/qa_matrix_task.sh`, `SFT/tables
 | `<Method>-<FT>-gip`, `<Method>-<FT>-cmp` | every other exact / compressed cell (MeSO's compressed Layer-Wise cell is `LayerWiseSubset-MeSO-cmp`; `LayerWiseSubset-MeSO` scores with the optimizer's 512×512 compressor and is not part of the matrix) |
 | `GlobalSubset-<FT>-random`, `LayerWiseSubset-<FT>-random` | Random Subset controls (`selection_mode: random`, shared / per-layer subsets) |
 | `GlobalSubset-<FT>-lnorm` | layer-normalized Global Subset (`score_normalization: layer_meanabs`, compressed) |
+| `{Global,LayerWise}Subset-LoRA-proj` (`less_tydiqa`, `triviaqa_nq`) | exact-projection ablation (`selection_mode: projection`, exact GIP; otherwise the `-gip` cell) |
 
 Learning rates: Full 1e-5, LoRA 1e-4, MeSO 5e-5 (`alpaca_samsum_meso_ablation/`: the Full-Training MeSO sweep
 over the learning rate, the sketch size and the refresh that selected 5e-5).
@@ -49,7 +50,7 @@ scored post hoc (see `SFT/README.md`). Each holds `defaults.yaml` plus the seven
 
 `less_tydiqa_mistral7b_greats` (Mistral-7B, LESS → TyDiQA) and `alpaca_samsum_llama3_8b_greats` (Llama-3-8B, Alpaca → SAMSum)
 reproduce GREATS's largest-scale settings (`SFT/README.md`). Each holds `defaults.yaml` and the arms `FullTraining-LoRA`,
-`GlobalSubset-LoRA` (exact scores), `LayerWiseSubset-LoRA` (compressed 64×64), and `GlobalSubset-LoRA-greats` (GREATS's greedy
+`GlobalSubset-LoRA` and `LayerWiseSubset-LoRA-pip` (exact PIP scores), and `GlobalSubset-LoRA-greats` (GREATS's greedy
 selection, `use_second_order: true`; identical to `GlobalSubset-LoRA` at these learning rates, so not in the manifests). Their
 yaml files use these keys, all forwarded by `train.sh` and off by default:
 

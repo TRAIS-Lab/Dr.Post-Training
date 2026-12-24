@@ -1096,8 +1096,16 @@ class GlobalSubsetEmbeddingBackward(Function):
             if score_correction is not None:
                 scores = scores * score_correction
 
-            # Accumulate into GlobalSubsetState (no similarity for embedding)
-            state.accumulate_precomputed_scores(scores, None, None, layer_idx=layer_idx)
+            # Second-order selection (greedy / exact projection) also needs this layer's train-train similarity
+            similarity = None
+            if state.use_second_order:
+                from .utils import compute_embedding_similarity
+                similarity = compute_embedding_similarity(train_go, train_ids)
+                if score_correction is not None:
+                    similarity = similarity * state._similarity_correction_for(score_correction)
+
+            # Accumulate into GlobalSubsetState (scores and similarity already corrected)
+            state.accumulate_precomputed_scores(scores, similarity, None, layer_idx=layer_idx)
 
             # One-pass: retain data for post-hoc gradient assembly
             if state.one_pass:
@@ -1196,8 +1204,14 @@ class LayerWiseSubsetEmbeddingBackward(Function):
             if score_correction is not None:
                 scores = scores * score_correction
 
-            # --- Selection ---
-            selected_indices = _do_selection(state, layer_idx, scores, None)
+            # --- Selection (second-order rules also need the train-train similarity) ---
+            similarity = None
+            if state.use_second_order:
+                from .utils import compute_embedding_similarity
+                similarity = compute_embedding_similarity(train_go, train_ids)
+                if score_correction is not None:
+                    similarity = similarity * state._similarity_correction_for(score_correction)
+            selected_indices = _do_selection(state, layer_idx, scores, similarity)
 
             # --- Gradient update for selected samples ---
             scale_factor = state._compute_scale_factor(selected_indices)

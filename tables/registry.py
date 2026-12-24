@@ -11,6 +11,7 @@ Machines: ``h200`` = the H200 Slurm cluster (8x H200 nodes; results under $SCRAT
 JSONs under SFT/benchmark/results/paper/h200, gitignored),
 ``a40`` = the A40 Slurm cluster (one node, 4x A40; results under $SCRATCH_DIR/Dr.Post-Training) that ran every Llama-3.2-1B
 question-answering and system-benchmark experiment (its benchmark JSONs live under SFT/benchmark/results/paper, gitignored; the QA tables are built from a local per-run export written by --scan),
+``gh200`` = the GH200 Slurm cluster (one GH200 per run; results under $SCRATCH_DIR/Dr.Post-Training) that ran the 7-8B GREATS settings,
 ``wandb`` = W&B project verl_grpo_math (the RLVR runs).
 """
 
@@ -27,6 +28,16 @@ FAMILIES = [
                  "sft_qa_matrix_lora.tex": "adxtab:sft-qa-matrix-lora", "sft_qa_matrix_full.tex": "adxtab:sft-qa-matrix-full",
                  "sft_qa_matrix_meso.tex": "adxtab:sft-qa-matrix-meso",
                  "sft_ablation.tex": "adxtab:sft-ablation"}),
+    dict(script="SFT/tables/qa_bias_variance.py", machine="a40",
+         results="$DRPT_RESULTS/SFT/theory-probe/results/partition/<setting>-step<step>-s42.partition.json (gram_probe.py -> partition_bv.py) + SFT/tables/data/qa_runs.csv (perplexity row)",
+         tables={"qa_bias_variance.tex": "tab:bias-variance-measured", "qa_bias_variance_full.tex": "adxtab:bias-variance-measured"}),
+    dict(script="SFT/tables/qa_projection_ablation.py", machine="a40",
+         results="$DRPT_RESULTS/SFT/runs{,_projection}/<run>/{<target>_results.json, evaluation_results.json}",
+         tables={"qa_projection.tex": "adxtab:topk-vs-projection"}),
+    # ------------------------------------------------------------------ SFT, GREATS settings at 7-8B (gh200)
+    dict(script="SFT/tables/greats_settings.py", machine="gh200",
+         results="$DRPT_RESULTS/SFT/runs/<pool>_<target>-<model>-<arm>-.../{<target>_results.json, evaluation_results.json} (greats_task.sh, unmerged adapters)",
+         tables={"greats_settings.tex": "tab:greats-large"}),
     # ------------------------------------------------------------------ system efficiency benchmarks (a40)
     dict(script="SFT/tables/system_efficiency.py", machine="a40",
          results="SFT/benchmark/results/paper/{breakdown,breakdown_checkpointing}/<tag>_n<n>_T<T>_m1.json, scoring/scoring_<tag>.json (local, gitignored)",

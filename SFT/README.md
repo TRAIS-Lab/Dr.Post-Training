@@ -29,6 +29,19 @@ python SFT/tables/qa_downstream.py --scan --check      # rescan the run dirs -> 
 python SFT/tables/qa_downstream.py --report            # markdown matrix, Target-Only perplexity trajectory, s/step by backend
 ```
 
+Exact-projection ablation (appendix, `SFT/tables/qa_projection_ablation.py`): the `GlobalSubset-LoRA-proj` and
+`LayerWiseSubset-LoRA-proj` arms of `less_tydiqa` and `triviaqa_nq` replace top-k with the exact projection of Eq. 2
+(`selection_mode: projection`, all 70 subsets for n = 8, k = 4). Their run dirs live under `SFT/runs_projection/`, so the
+`qa_downstream.py` scan ignores them:
+
+```bash
+for cfg in less_tydiqa triviaqa_nq; do for a in GlobalSubset-LoRA-proj LayerWiseSubset-LoRA-proj; do
+  for s in 2 22 42 62 82; do echo "$cfg $a $s"; done; done; done > SFT/train/manifests/qa_projection.txt
+RUNS_ROOT=$SCRATCH_DIR/Dr.Post-Training/SFT/runs_projection \
+  sbatch --export=ALL --array=0-19%4 SFT/train/slurm/qa_array.sbatch SFT/train/manifests/qa_projection.txt SFT/train/qa_matrix_task.sh
+python SFT/tables/qa_projection_ablation.py --check
+```
+
 LESS mix = `flan_v2 + cot + dolly + oasst1` (~1.96M). Run-dir prefix is
 `{train}_{task}` so setting 3 produces `triviaqa_nq_open-...`.
 
@@ -206,18 +219,18 @@ GREATS reports SAMSum by perplexity only, and in this setting ROUGE mostly track
 python SFT/data/prepare_greats_data.py --data_dir $SCRATCH_DIR/Dr.Post-Training/SFT/data
 TORCHDYNAMO_DISABLE=1 python tests/test_greats_encoding.py --less_zip <path to less-data.zip>   # must print ALL PASS
 
-# 3 arms x 3 seeds per setting; one task = train + eval of the final adapter and of every saved checkpoint
+# 3 arms x 5 seeds per setting; one task = train + eval of the final adapter and of every saved checkpoint
 for cfg in less_tydiqa_mistral7b_greats alpaca_samsum_llama3_8b_greats; do
-  for s in 42 2 22; do for a in FullTraining-LoRA GlobalSubset-LoRA LayerWiseSubset-LoRA; do echo "$cfg $a $s"; done; done \
+  for s in 42 2 22 62 82; do for a in FullTraining-LoRA GlobalSubset-LoRA LayerWiseSubset-LoRA-pip; do echo "$cfg $a $s"; done; done \
     > SFT/train/manifests/qa_$cfg.txt
 done
 # One GPU per task with at least 64 GB (fp32 weights: peak 49-59 GB) and ~110 GB host memory. On one GH200 a task takes
 # about 0.5 h (TyDiQA) or 5 h (SAMSum, fp32). The flags override qa_array.sbatch's A40 defaults; set the partition for your cluster.
 mkdir -p logs/qa
-sbatch --array=0-8 --time=1:00:00 --mem=110G SFT/train/slurm/qa_array.sbatch SFT/train/manifests/qa_less_tydiqa_mistral7b_greats.txt SFT/train/greats_task.sh
-sbatch --array=0-8 --time=7:00:00 --mem=110G SFT/train/slurm/qa_array.sbatch SFT/train/manifests/qa_alpaca_samsum_llama3_8b_greats.txt SFT/train/greats_task.sh
+sbatch --array=0-14 --time=1:00:00 --mem=110G SFT/train/slurm/qa_array.sbatch SFT/train/manifests/qa_less_tydiqa_mistral7b_greats.txt SFT/train/greats_task.sh
+sbatch --array=0-14 --time=7:00:00 --mem=110G SFT/train/slurm/qa_array.sbatch SFT/train/manifests/qa_alpaca_samsum_llama3_8b_greats.txt SFT/train/greats_task.sh
 
-python SFT/tables/greats_settings.py     # F1 / perplexity / training wall-clock, mean ± s.e. over seeds
+python SFT/tables/greats_settings.py     # F1 / perplexity / training wall-clock, mean ± s.e. over seeds (paper table: perplexity)
 ```
 
 - **Global Subset stands in for GREATS.** GREATS's greedy interaction term scales with lr², so at these learning rates it does
@@ -462,7 +475,7 @@ use_flash_attention: true
 
 n_eval: 500
 selection_frac: 0.5
-selection_mode: topk
+selection_mode: topk     # topk | random (Random Subset control) | projection (exact Eq. 2, k-subset enumeration)
 n_val: 16
 val_batch_size: 1
 val_strategy: merged_batch

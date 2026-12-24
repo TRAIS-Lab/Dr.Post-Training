@@ -1,0 +1,13 @@
+# GlobalSubset with LoRA, exact GIP scores, EXACT PROJECTION selection (rebuttal ablation, Nov 2026): instead of top-k on the
+# alignment scores, every step solves Eq. 2 exactly, argmin_{|S|=k} ||g_S - g*||^2 over all C(8,4) = 70 subsets, using the
+# train-train Gram of the per-sample gradients (redundancy term at full weight). Otherwise identical to GlobalSubset-LoRA-gip.
+method: GlobalSubset
+finetuning: LoRA
+learning_rate: 1.00e-04
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.1
+subset_mode: one_pass
+selection_mode: projection
+scoring:
+  method: gip
